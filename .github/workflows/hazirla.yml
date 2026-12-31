@@ -1,0 +1,27 @@
+name: Laravel hazirla
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, curl, fileinfo, pdo_mysql, pdo_sqlite
+
+      - name: Laravel 13 ve paketleri kur
+        run: |
+          composer create-project laravel/laravel app "^13.0" --no-interaction
+          cd app
+          composer config platform.php 8.3.0
+          composer remove --dev laravel/pint laravel/sail laravel/pail --no-interaction || true
+          composer require pragmarx/google2fa bacon/bacon-qr-code symfony/html-sanitizer --no-interaction
+          composer update --no-interaction
+          rm -f .env database/database.sqlite
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: laravel13
+          path: app
+          include-hidden-files: true
